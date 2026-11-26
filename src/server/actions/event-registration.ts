@@ -33,8 +33,8 @@ export async function registerForEvent(
     kind: "Event registration",
     title: `${event.name} — place reserved by ${input.fullName}`,
     rows: [
-      { label: "Event", value: `${event.name}, ${event.dateLabel}, ${event.timeLabel}` },
-      { label: "Venue", value: event.venue ?? "To be announced" },
+      { label: "Event", value: `${event.title}, ${event.dateLabel}, ${event.timeLabel} ${event.timeNote.toLowerCase()}` },
+      { label: "Venue", value: event.venue ? `${event.venue}, ${event.address?.full ?? ""}`.trim() : "To be announced" },
       { label: "Full name", value: input.fullName },
       { label: "Email", value: input.email },
       { label: "Phone", value: input.phone },

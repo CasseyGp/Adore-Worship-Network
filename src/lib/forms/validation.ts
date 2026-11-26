@@ -3,7 +3,7 @@
  * Pure functions only — safe to import from either side.
  */
 import { MAX_OUTREACH_ARMS, MOTIVATION_MAX, ROLE_OTHER, outreachArms, roleOptions } from "@/content/outreach";
-import { supportConfig } from "@/content/support";
+import { majorContributions, supportConfig } from "@/content/support";
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 const PHONE = /^\+?[0-9\s().-]{7,20}$/;
@@ -105,7 +105,7 @@ export function validateGiving(v: GivingInput): Errors<GivingField> {
   if (!Number.isFinite(v.amount) || v.amount <= 0) e.amount = "Please enter an amount.";
   else if (!Number.isInteger(v.amount)) e.amount = "Please enter a whole number of Naira.";
   else if (v.amount < minAmount) e.amount = `The minimum is ${currencySymbol}${minAmount.toLocaleString("en-NG")}.`;
-  else if (v.amount > maxAmount) e.amount = `For gifts above ${currencySymbol}${maxAmount.toLocaleString("en-NG")}, please contact the team directly.`;
+  else if (v.amount > maxAmount) e.amount = majorContributions.instruction;
   e.fullName = required(v.fullName, "name");
   if (!e.fullName && v.fullName.trim().length > 120) e.fullName = "Please keep your name under 120 characters.";
   if (v.email.trim() && !EMAIL.test(v.email.trim())) e.email = "Please enter a valid email address, like name@example.com.";

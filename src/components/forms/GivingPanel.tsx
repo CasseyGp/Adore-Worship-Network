@@ -6,7 +6,7 @@ import { type TransferDetails, supportConfig } from "@/content/support";
 import type { FormState } from "@/lib/forms/types";
 import { type GivingField, parseAmount, validateGiving } from "@/lib/forms/validation";
 import { Arrow, buttonClass } from "@/components/ui/Button";
-import { Field, FormNotice, Honeypot, SubmitButton, describe, inputClass } from "./fields";
+import { Field, FormNotice, Honeypot, SubmitButton, type Surface, describe, inputClass } from "./fields";
 
 const { currencySymbol, currency } = supportConfig;
 const naira = (n: number) => `${currencySymbol}${n.toLocaleString("en-NG")}`;
@@ -16,7 +16,8 @@ const naira = (n: number) => `${currencySymbol}${n.toLocaleString("en-NG")}`;
  * Step 1 collects amount + name; step 2 (a native modal <dialog>) shows the account to pay into.
  * Nothing on this page confirms a payment: a transfer stays pending until the team sees it arrive.
  */
-export function GivingPanel({ transfer }: { transfer: TransferDetails | null }) {
+export function GivingPanel({ transfer, surface = "dark" }: { transfer: TransferDetails | null; surface?: Surface }) {
+  const light = surface === "light";
   const dialogRef = useRef<HTMLDialogElement>(null);
   const [amount, setAmount] = useState("");
   const [fullName, setFullName] = useState("");
@@ -47,16 +48,32 @@ export function GivingPanel({ transfer }: { transfer: TransferDetails | null }) 
   return (
     <>
       <form onSubmit={open} noValidate className="flex flex-col gap-6" aria-labelledby="give-title">
-        <div>
-          <h3 id="give-title" className="display text-[2rem] leading-none text-ivory-bright">
-            Give by bank transfer
-          </h3>
-          <p className="mt-2 text-[0.92rem] leading-relaxed text-mist">Choose an amount, then we’ll show you where to send it.</p>
+        <div className="flex items-start gap-4">
+          <span
+            aria-hidden="true"
+            className={`flex size-12 shrink-0 items-center justify-center rounded-2xl ${light ? "bg-sand text-champagne-deep" : "bg-ivory/5 text-champagne"}`}
+          >
+            <svg viewBox="0 0 24 24" className="size-6" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M3.5 9 12 4l8.5 5" />
+              <path d="M4.5 9.5h15M6 10v7M10 10v7M14 10v7M18 10v7M4 20h16M3.5 17.5h17" />
+            </svg>
+          </span>
+          <div>
+            <h3 id="give-title" className={`display text-[2rem] leading-none ${light ? "text-navy" : "text-ivory-bright"}`}>
+              Give by bank transfer
+            </h3>
+            <p className={`mt-2 text-[0.92rem] leading-relaxed ${light ? "text-slate" : "text-mist"}`}>
+              Choose a giving amount, then we’ll show you the account details.
+            </p>
+          </div>
         </div>
 
-        <Field id="gv-amount" surface="dark" label={`Amount (${currency})`} required error={errors.amount}>
+        <Field id="gv-amount" surface={surface} label={`Amount (${currency})`} required error={errors.amount}>
           <div className="relative">
-            <span aria-hidden="true" className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-lg font-semibold text-amber">
+            <span
+              aria-hidden="true"
+              className={`pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-lg font-semibold ${light ? "text-champagne-deep" : "text-amber"}`}
+            >
               {currencySymbol}
             </span>
             <input
@@ -70,13 +87,13 @@ export function GivingPanel({ transfer }: { transfer: TransferDetails | null }) 
                 clear("amount");
                 setAmount(e.target.value.replace(/[^\d,]/g, ""));
               }}
-              className={`${inputClass("dark", !!errors.amount)} pl-10 text-lg font-semibold`}
+              className={`${inputClass(surface, !!errors.amount)} pl-10 text-lg font-semibold`}
               {...describe("gv-amount", errors.amount)}
             />
           </div>
         </Field>
 
-        <Field id="gv-name" surface="dark" label="Contributor’s name" required error={errors.fullName}>
+        <Field id="gv-name" surface={surface} label="Contributor’s name" required error={errors.fullName}>
           <input
             id="gv-name"
             name="fullName"
@@ -87,7 +104,7 @@ export function GivingPanel({ transfer }: { transfer: TransferDetails | null }) 
               clear("fullName");
               setFullName(e.target.value);
             }}
-            className={inputClass("dark", !!errors.fullName)}
+            className={inputClass(surface, !!errors.fullName)}
             {...describe("gv-name", errors.fullName)}
           />
         </Field>
@@ -96,7 +113,7 @@ export function GivingPanel({ transfer }: { transfer: TransferDetails | null }) 
           <button type="submit" className={buttonClass("primary", "w-full sm:w-auto sm:self-start")}>
             Continue to give <Arrow />
           </button>
-          <p className="text-[0.85rem] leading-relaxed text-mist-dim">
+          <p className={`text-[0.85rem] leading-relaxed ${light ? "text-muted" : "text-mist-dim"}`}>
             No card details are taken and nothing is charged on this site — you complete the transfer from your own bank.
           </p>
         </div>

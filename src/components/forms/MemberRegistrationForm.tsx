@@ -38,10 +38,13 @@ function readForm(fd: FormData) {
 
 function Step({ n, title, children }: { n: number; title: string; children: React.ReactNode }) {
   return (
-    <section className="grid gap-5 border-t border-sand-line pt-7 first:border-t-0 first:pt-0 md:grid-cols-[11rem_minmax(0,1fr)] md:gap-10">
-      <h4 className="flex items-center gap-3 text-[0.95rem] font-bold text-navy md:flex-col md:items-start md:gap-2.5">
-        <span className="display flex size-9 shrink-0 items-center justify-center rounded-full border border-teal-deep/30 text-lg text-teal-deep">{n}</span>
-        {title}
+    <section className="grid gap-5 border-t border-sand-line pt-8 md:grid-cols-[12rem_minmax(0,1fr)] md:gap-10">
+      <h4 className="flex items-center gap-3 text-[0.95rem] font-bold text-navy md:sticky md:top-[calc(var(--header-h)+1.5rem)] md:flex-col md:items-start md:gap-3 md:self-start">
+        <span className="display flex size-10 shrink-0 items-center justify-center rounded-full bg-navy text-lg text-champagne">{n}</span>
+        <span>
+          <span className="block text-[0.66rem] font-bold uppercase tracking-[0.2em] text-champagne-deep">Step {n} of 4</span>
+          {title}
+        </span>
       </h4>
       <div className="flex min-w-0 flex-col gap-5">{children}</div>
     </section>
@@ -77,7 +80,8 @@ export function MemberRegistrationForm() {
     <form onSubmit={onSubmit} noValidate className="relative flex flex-col gap-8" aria-labelledby="member-form-title">
       <Honeypot />
       <div>
-        <h3 id="member-form-title" className="display text-[clamp(1.6rem,5.6vw,2.1rem)] leading-[1.1] text-navy">
+        <p className="eyebrow text-[0.66rem] text-teal-deep">Serve with Adore</p>
+        <h3 id="member-form-title" className="display mt-2 text-[clamp(1.6rem,5.6vw,2.1rem)] leading-[1.1] text-navy">
           {memberFormTitle}
         </h3>
         <p className="mt-2 text-sm text-muted">
@@ -100,34 +104,56 @@ export function MemberRegistrationForm() {
       </Step>
 
       <Step n={2} title="Primary Role/Skill">
-        <Field id="mb-role" label="Primary Role/Skill" required error={errors.role}>
-          <div className="relative">
-            <select
-              id="mb-role"
-              name="role"
-              value={role}
-              onChange={(e) => {
-                clear("role");
-                clear("roleOther");
-                setRole(e.target.value);
-              }}
-              className={`${inputClass("light", !!errors.role)} appearance-none pr-11`}
-              {...describe("mb-role", errors.role)}
-            >
-              <option value="" disabled>
-                Select your primary role or skill
-              </option>
-              {roleOptions.map((r) => (
-                <option key={r.value} value={r.value}>
-                  {r.label}
-                </option>
-              ))}
-            </select>
-            <svg viewBox="0 0 16 16" aria-hidden="true" className="pointer-events-none absolute right-4 top-1/2 size-4 -translate-y-1/2 text-navy" fill="none" stroke="currentColor" strokeWidth="1.6">
-              <path d="M4 6l4 4 4-4" />
-            </svg>
+        {/* Radio cards: same `role` name and values as before — only the control changed. */}
+        <fieldset aria-describedby={errors.role ? "mb-role-error" : undefined} className="min-w-0">
+          <legend className="text-[0.9rem] font-semibold leading-snug text-ink">
+            Primary Role/Skill
+            <RequiredMark />
+          </legend>
+          <ul className="mt-3 grid gap-2.5 sm:grid-cols-2 xl:grid-cols-4">
+            {roleOptions.map((r) => {
+              const checked = role === r.value;
+              return (
+                <li key={r.value} className="flex">
+                  <label
+                    className={`flex min-h-13 w-full cursor-pointer items-center gap-3 rounded-[0.9rem] border px-3.5 py-3 text-[0.9rem] font-semibold leading-snug transition-[background-color,border-color,box-shadow] duration-(--duration-quick) ease-flow has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-amber-deep ${
+                      checked
+                        ? "border-teal-deep bg-teal-deep/8 text-navy shadow-[0_0_0_1px_var(--color-teal-deep)]"
+                        : errors.role
+                          ? "border-error/60 bg-white text-ink"
+                          : "border-sand-line bg-white text-ink hover:border-teal-deep/50"
+                    }`}
+                  >
+                    <input
+                      type="radio"
+                      name="role"
+                      value={r.value}
+                      checked={checked}
+                      onChange={() => {
+                        clear("role");
+                        clear("roleOther");
+                        setRole(r.value);
+                      }}
+                      className="peer sr-only"
+                    />
+                    <span
+                      aria-hidden="true"
+                      className={`flex size-4.5 shrink-0 items-center justify-center rounded-full border transition-colors ${
+                        checked ? "border-teal-deep" : "border-field-line"
+                      }`}
+                    >
+                      {checked ? <span className="size-2.5 rounded-full bg-teal-deep" /> : null}
+                    </span>
+                    <span className="min-w-0">{r.label.replaceAll("/", "/\u200b")}</span>
+                  </label>
+                </li>
+              );
+            })}
+          </ul>
+          <div className="mt-3">
+            <FieldError id="mb-role-error" message={errors.role} />
           </div>
-        </Field>
+        </fieldset>
         {role === ROLE_OTHER ? (
           <Field id="mb-roleOther" label="Please specify your role/skill" required error={errors.roleOther}>
             <input id="mb-roleOther" name="roleOther" maxLength={100} defaultValue={valueOf(state, "roleOther")} onChange={() => clear("roleOther")} className={inputClass("light", !!errors.roleOther)} {...describe("mb-roleOther", errors.roleOther)} />
@@ -160,11 +186,11 @@ export function MemberRegistrationForm() {
               return (
                 <li key={arm.id} className="flex">
                   <label
-                    className={`relative flex w-full cursor-pointer items-start gap-3.5 rounded-[1rem] border px-4 py-3.5 transition-[background-color,border-color,opacity] duration-(--duration-quick) ease-flow has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-amber-deep ${
+                    className={`relative flex w-full cursor-pointer items-start gap-3.5 rounded-[1rem] border px-4 py-4 transition-[background-color,border-color,opacity,box-shadow] duration-(--duration-quick) ease-flow has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-amber-deep ${
                       checked
-                        ? "border-navy bg-navy text-ivory"
+                        ? "border-navy bg-navy text-ivory shadow-[0_14px_30px_-18px_rgb(11_26_63/0.8)]"
                         : blocked
-                          ? "cursor-not-allowed border-sand-line bg-sand/40 text-ink/60"
+                          ? "cursor-not-allowed border-sand-line bg-sand/40 text-on-light-secondary"
                           : "border-sand-line bg-white text-ink hover:border-teal-deep/50"
                     }`}
                   >
@@ -182,7 +208,7 @@ export function MemberRegistrationForm() {
                     <span
                       aria-hidden="true"
                       className={`mt-0.5 flex size-5 shrink-0 items-center justify-center rounded-md border transition-colors ${
-                        checked ? "border-cyan bg-cyan text-navy" : "border-navy/30 bg-white"
+                        checked ? "border-cyan bg-cyan text-navy" : "border-field-line bg-white"
                       }`}
                     >
                       {checked ? (

@@ -14,3 +14,17 @@ export interface TransferDetails {
   accountName: string;
   accountNumber: string;
 }
+
+/**
+ * Major contributions — wording supplied by Adore, rendered verbatim.
+ * The threshold matches `supportConfig.maxAmount`: the transfer form accepts up to and including it.
+ * `instruction` is the single source for this sentence: the Support panel and the giving form's amount error both use it.
+ * The only contact route shown is the team inbox already published in `site.contactEmail`.
+ */
+export const majorContributions = {
+  eyebrow: "For contributions above",
+  threshold: "₦10,000,000",
+  appreciation: "We appreciate your generosity and commitment to the vision of Adore Worship Movement.",
+  instruction: "For contributions exceeding ₦10,000,000, please contact the Adore Worship Movement team directly for coordination.",
+  contactLabel: "Adore Worship Movement team",
+};

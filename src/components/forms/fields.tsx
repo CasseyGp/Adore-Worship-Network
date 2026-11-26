@@ -17,8 +17,8 @@ export const inputClass = (surface: Surface, invalid: boolean) =>
     "block w-full min-h-13 rounded-field border px-4 py-3 text-base transition-[border-color,box-shadow,background-color] duration-(--duration-quick)",
     "focus:outline-none focus-visible:outline-none",
     surface === "light"
-      ? "bg-white text-ink placeholder:text-muted/70 border-sand-line focus:border-teal-deep focus:shadow-[0_0_0_3px_rgb(15_106_99/0.18)]"
-      : "bg-ivory/5 text-ivory placeholder:text-mist-dim/70 border-ivory/20 focus:border-cyan focus:shadow-[0_0_0_3px_rgb(95_224_211/0.2)]",
+      ? "bg-white text-on-light placeholder:text-on-light-muted border-field-line hover:border-on-light-secondary focus:border-teal-deep focus:shadow-[0_0_0_3px_rgb(15_106_99/0.25)]"
+      : "bg-ivory/5 text-on-dark placeholder:text-on-dark-muted border-field-line-dark hover:border-ivory/70 focus:border-cyan focus:shadow-[0_0_0_3px_rgb(95_224_211/0.3)]",
     invalid ? (surface === "light" ? "border-error!" : "border-error-soft!") : "",
   ].join(" ");
 
@@ -147,7 +147,7 @@ export function FormNotice({ state, surface = "light" }: { state: FormState; sur
       {state.status !== "idle" && state.message ? (
         <div className={`rounded-field border px-4 py-3.5 text-[0.92rem] leading-relaxed ${noticeTone[state.status][surface]}`}>
           <p className="font-semibold">{noticeTone[state.status].title}</p>
-          <p className="mt-0.5 opacity-90">{state.message}</p>
+          <p className="mt-0.5">{state.message}</p>
         </div>
       ) : null}
     </div>

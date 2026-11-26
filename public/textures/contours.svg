@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="600" viewBox="0 0 1200 600" fill="none" stroke="#5FE0D3" stroke-width="1" stroke-linecap="round">
+  <!-- Adore "resonance contours": slow, layered wave lines like sound settling in a room. -->
+  <g stroke-opacity=".5">
+    <path d="M-20 420C140 360 260 470 420 410S700 300 860 350 1080 450 1220 380"/>
+    <path d="M-20 445C150 390 270 490 430 432S710 326 868 374 1086 470 1220 404" stroke-opacity=".8"/>
+    <path d="M-20 470C160 420 280 510 440 455S720 352 876 398 1092 490 1220 428" stroke-opacity=".6"/>
+    <path d="M-20 495C170 450 290 530 450 478S730 378 884 422 1098 510 1220 452" stroke-opacity=".4"/>
+    <path d="M-20 520C180 480 300 550 460 501S740 404 892 446 1104 530 1220 476" stroke-opacity=".25"/>
+  </g>
+  <g stroke="#F0B85C" stroke-opacity=".35">
+    <path d="M-20 200C200 150 330 260 520 210S820 110 980 160 1140 230 1220 200"/>
+    <path d="M-20 224C210 178 340 282 530 234S830 136 990 184 1146 252 1220 224" stroke-opacity=".5"/>
+  </g>
+</svg>

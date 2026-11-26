@@ -43,18 +43,15 @@ export function Countdown({ className = "" }: { className?: string }) {
   const remaining = nowSec === null ? null : Math.max(0, Math.floor(target / 1000) - nowSec);
 
   if (remaining === 0 && nowSec !== null) {
-    const today = lagosDay(nowSec * 1000) === lagosDay(target);
+    // Event day: say so. After the event day the countdown simply steps aside — no expired-event messaging.
+    if (lagosDay(nowSec * 1000) !== lagosDay(target)) return null;
     return (
       <div className={`rounded-card border border-amber/35 bg-midnight/60 px-6 py-6 ${className}`} role="status">
-        <p className="eyebrow text-amber">{today ? "Today" : "Thank you"}</p>
+        <p className="eyebrow text-amber">Today</p>
         <p className="display mt-2 text-[2rem] leading-tight text-ivory-bright">
-          {today ? `${event.name} began at ${event.timeLabel} today.` : `${event.name} has taken place.`}
+          {event.title} begins at {event.timeLabel} today.
         </p>
-        <p className="mt-2 text-[0.95rem] text-mist">
-          {today
-            ? `We’re gathered at ${event.venue ?? "the venue"}.`
-            : `Held on ${event.dateLabel}. Thank you to everyone who made room for renewal with us.`}
-        </p>
+        <p className="mt-2 text-[0.95rem] text-mist">{event.venue ? `${event.venue}, ${event.address?.full ?? ""}` : "Venue details to follow."}</p>
       </div>
     );
   }
@@ -75,9 +72,9 @@ export function Countdown({ className = "" }: { className?: string }) {
           return (
             <li
               key={u.key}
-              className="relative flex flex-col items-center overflow-hidden rounded-[1.1rem] border border-ivory/10 bg-[linear-gradient(180deg,rgb(14_26_61/0.95),rgb(7_14_36/0.95))] px-1 pb-3 pt-4 shadow-lift"
+              className="relative flex flex-col items-center overflow-hidden rounded-[1.1rem] border border-ivory/10 bg-[linear-gradient(180deg,rgb(14_26_61/0.95),rgb(7_14_36/0.95))] px-1 pb-3 pt-4 shadow-lift ring-1 ring-inset ring-champagne/5"
             >
-              <span aria-hidden="true" className={`absolute inset-x-4 top-0 h-px ${i === 3 ? "bg-amber/60" : "bg-cyan/40"}`} />
+              <span aria-hidden="true" className={`absolute inset-x-4 top-0 h-px ${i === 3 ? "bg-champagne/70" : "bg-cyan/40"}`} />
               <span className="relative block h-[1em] overflow-hidden text-[clamp(2rem,9vw,3.25rem)] leading-none tabular-nums">
                 {/* Keyed by value: each change remounts the digit and plays one short rise. */}
                 <span key={text} className={`display block ${v === undefined ? "text-mist-dim" : "countdown-tick text-ivory-bright"}`}>

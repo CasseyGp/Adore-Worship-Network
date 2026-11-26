@@ -3,8 +3,20 @@ export interface NavItem {
   href: `#${string}`;
 }
 
+export interface EventAddress {
+  street: string;
+  locality: string;
+  city: string;
+  region: string;
+  /** ISO 3166-1 alpha-2 */
+  country: string;
+  /** Display form, exactly as supplied by the organisers */
+  full: string;
+}
+
 export interface EventDetails {
   name: string;
+  title: string;
   presentedBy: string;
   partner: string;
   /** ISO 8601 with offset — West Africa Time */
@@ -14,10 +26,14 @@ export interface EventDetails {
   dateLabel: string;
   weekday: string;
   day: string;
+  month: string;
   monthYear: string;
   timeLabel: string;
+  /** Qualifier shown beside the time, e.g. "Prompt" */
+  timeNote: string;
   /** null until the organisers confirm a venue */
   venue: string | null;
+  address: EventAddress | null;
 }
 
 export interface Pillar {

@@ -17,8 +17,8 @@ const manrope = Manrope({
   display: "swap",
 });
 
-const title = `${event.name} — ${site.name}`;
-const description = `An intimate evening of deep music, worship, reflection, and professional therapeutic support, in collaboration with ${event.partner}. ${event.dateLabel}, ${event.timeLabel}.`;
+const title = `${event.title} — ${site.name}`;
+const description = `An intimate evening of deep music, worship, reflection, and professional therapeutic support, in collaboration with ${event.partner}. ${event.dateLabel}, ${event.timeLabel} prompt${event.venue ? ` · ${event.venue}${event.address ? `, ${event.address.city}` : ""}` : ""}.`;
 
 export const metadata: Metadata = {
   title: { default: title, template: `%s — ${site.name}` },

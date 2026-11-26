@@ -14,25 +14,37 @@ export const site = {
 
 export const event: EventDetails = {
   name: "Worship Therapy",
+  /** Full title of this gathering, used where the event is presented on its own. */
+  title: "Worship Therapy Experience",
   presentedBy: "Adore Worship Movement",
   partner: "Theragist",
-  startsAt: "2026-10-23T17:00:00+01:00",
+  startsAt: "2026-12-11T17:00:00+01:00",
   timeZone: "Africa/Lagos",
-  dateLabel: "Friday, October 23, 2026",
+  dateLabel: "Friday, December 11, 2026",
   weekday: "Friday",
-  day: "23",
-  monthYear: "October 2026",
+  day: "11",
+  month: "December",
+  monthYear: "December 2026",
   timeLabel: "5:00 PM",
-  venue: "Solace Homes, Guzape",
+  timeNote: "Prompt",
+  venue: "1 Oak Apartments Guzape",
+  address: {
+    street: "1146 Adamu Aliero Crescent",
+    locality: "Guzape",
+    city: "Abuja",
+    region: "FCT",
+    country: "NG",
+    full: "1146 Adamu Aliero Crescent, Guzape, Abuja, FCT.",
+  },
 };
 
 export const nav: NavItem[] = [
   { label: "About", href: "#about" },
   { label: "The Experience", href: "#experience" },
   { label: "Theragist", href: "#partnership" },
+  { label: "Outreach", href: "#serve" },
   { label: "Support", href: "#support" },
   { label: "FAQ", href: "#faq" },
-  { label: "Serve", href: "#serve" },
 ];
 
 export const about = {
@@ -57,17 +69,17 @@ export const about = {
 export const pillars: Pillar[] = [
   {
     numeral: "I",
-    title: "Deep worship",
+    title: "Deep Worship",
     body: "An atmosphere of intimate worship and music — reflection and spiritual connection, unhurried.",
   },
   {
     numeral: "II",
-    title: "Reflection & renewal",
+    title: "Reflection & Renewal",
     body: "Space to pause, to be honest with yourself, and to attend to your emotional well-being.",
   },
   {
     numeral: "III",
-    title: "Professional support",
+    title: "Therapeutic Support",
     body: "Supportive therapeutic sessions through Theragist, within the event’s confirmed arrangements.",
   },
 ];
@@ -96,15 +108,17 @@ export const faqs: FaqItem[] = [
   },
   {
     question: "When is the event?",
-    answer: "Friday, October 23, 2026, starting at 5:00 PM (West Africa Time). The full programme will be shared once confirmed.",
+    answer:
+      "Friday, December 11, 2026, at 5:00 PM prompt (West Africa Time) — the evening begins on time. The full programme will be shared once confirmed.",
   },
   {
     question: "Where is the event?",
-    answer: "Solace Homes, Guzape.",
+    answer: "1 Oak Apartments Guzape — 1146 Adamu Aliero Crescent, Guzape, Abuja, FCT.",
   },
   {
     question: "How do I reserve my place?",
-    answer: "Complete the “Reserve your place” form on this page with your name, email address and phone number.",
+    answer:
+      "Complete the “Reserve your place” form on this page with your name, email address and phone number.",
     link: { href: "#register", label: "Go to event registration" },
   },
   {

@@ -28,17 +28,51 @@
   --color-amber: #f0b85c;
   --color-amber-soft: #f3d9a8;
   --color-amber-deep: #8a5a12;
+  /* Champagne gold — restrained hairlines, numerals and premium accents.
+     `champagne` is the gold for dark surfaces; `champagne-deep` is its ink tone
+     for text on light surfaces (darkened from #9a7637, which failed AA on ivory/sand). */
+  --color-champagne: #e4c88f;
+  --color-champagne-deep: #735520;
 
   /* Colour — text */
   --color-ink: #0e1530;
   --color-slate: #3d4566;
   --color-muted: #555b74;
   --color-mist: #c4cbde;
-  --color-mist-dim: #a9b2cb;
+  /* Lifted from #a9b2cb so muted copy stays ≥4.5:1 on the teal glows as well as navy. */
+  --color-mist-dim: #b8c0d5;
 
   /* Status */
   --color-error: #b3261e;
   --color-error-soft: #ffb4a9;
+
+  /* ------------------------------------------------------------------
+     Semantic colour roles (WCAG 2.2 AA). Components should reach for these.
+     Ratios are the WORST case measured across the surfaces in each family:
+       dark  = midnight #070e24, navy #0b1a3f, ocean #12307a, teal glows #0e4f54 / #1b4e62
+       light = white, ivory-bright #fbf8f1, ivory #f7f2e8, sand #ede4d2 → #e5ddcb
+     Text needs 4.5:1 (3:1 at ≥24px or ≥18.66px bold); borders/icons/focus 3:1.
+  ------------------------------------------------------------------- */
+  /* Text on dark surfaces */
+  --color-on-dark: var(--color-ivory-bright); /* primary   ≥ 7.1 */
+  --color-on-dark-secondary: var(--color-mist); /* body      ≥ 5.6 */
+  --color-on-dark-muted: var(--color-mist-dim); /* captions  ≥ 4.9 */
+  --color-on-dark-accent: var(--color-champagne); /* gold      ≥ 5.6 */
+  --color-on-dark-link: var(--color-cyan); /* teal      ≥ 5.6 */
+  --color-on-dark-error: var(--color-error-soft); /*           ≥ 5.3 */
+  /* Text on light surfaces */
+  --color-on-light: var(--color-navy); /* primary   ≥ 14  */
+  --color-on-light-secondary: var(--color-slate); /* body      ≥ 7.9 */
+  --color-on-light-muted: var(--color-muted); /* captions  ≥ 5.0 */
+  --color-on-light-accent: var(--color-champagne-deep); /* gold ink  ≥ 5.1 */
+  --color-on-light-link: var(--color-teal-deep); /* teal      ≥ 4.8 */
+  --color-on-light-error: var(--color-error); /*           ≥ 4.8 */
+  /* Borders */
+  --color-field-line: #857a63; /* input / checkbox / radio outlines on light ≥ 3.1 */
+  --color-field-line-dark: rgb(247 242 232 / 0.45); /* input outlines on dark ≥ 3.0 */
+  /* Interactive */
+  --color-focus-on-dark: var(--color-amber); /* ≥ 6.8 */
+  --color-focus-on-light: var(--color-amber-deep); /* ≥ 4.4 */
 
   /* Type */
   --font-display: var(--font-instrument-serif), "Times New Roman", serif;
@@ -57,6 +91,8 @@
   --shadow-lift: 0 1px 0 rgb(255 255 255 / 0.04) inset, 0 30px 60px -30px rgb(3 8 24 / 0.65);
   --shadow-soft: 0 24px 48px -32px rgb(11 26 63 / 0.35);
   --shadow-glow: 0 0 0 1px rgb(95 224 211 / 0.25), 0 18px 40px -18px rgb(46 196 182 / 0.55);
+  --shadow-float: 0 1px 0 rgb(255 255 255 / 0.06) inset, 0 40px 80px -40px rgb(3 8 24 / 0.85), 0 0 0 1px rgb(228 200 143 / 0.16);
+  --shadow-card: 0 1px 2px rgb(14 21 48 / 0.04), 0 18px 40px -28px rgb(14 21 48 / 0.28);
 
   /* Motion — resonance, flow, breath, elevation */
   --ease-flow: cubic-bezier(0.22, 0.61, 0.36, 1);
@@ -71,6 +107,7 @@
   --animate-flow: flow 18s linear infinite;
   --animate-flow-slow: flow 32s linear infinite;
   --animate-rise: rise var(--duration-reveal) var(--ease-flow) both;
+  --animate-draw: draw 3.2s var(--ease-flow) both;
 
   @keyframes turn {
     to {
@@ -91,6 +128,14 @@
   @keyframes flow {
     to {
       transform: translateX(-50%);
+    }
+  }
+  @keyframes draw {
+    from {
+      stroke-dashoffset: 1;
+    }
+    to {
+      stroke-dashoffset: 0;
     }
   }
   @keyframes rise {
@@ -137,9 +182,14 @@
   }
 
   :focus-visible {
-    outline: 2px solid var(--color-amber);
+    outline: 2px solid var(--color-focus-on-dark);
     outline-offset: 3px;
     border-radius: 6px;
+  }
+  /* Amber is only 1.6:1 on ivory — light surfaces get the deep amber ring instead. */
+  .scheme-light :focus-visible,
+  .scheme-light:focus-visible {
+    outline-color: var(--color-focus-on-light);
   }
 
   h1,
@@ -179,6 +229,121 @@
     font-weight: 700;
   }
 
+  /* ---------------- Type scale ----------------
+     display-1  hero statement
+     display-2  section headlines
+     display-3  editorial statements / card titles */
+  .display-1 {
+    font-family: var(--font-display);
+    font-weight: 400;
+    letter-spacing: -0.02em;
+    font-size: clamp(3rem, 12.5vw, 6.75rem);
+    line-height: 0.94;
+  }
+  .display-2 {
+    font-family: var(--font-display);
+    font-weight: 400;
+    letter-spacing: -0.015em;
+    font-size: clamp(2.5rem, 8vw, 4.5rem);
+    line-height: 0.98;
+  }
+  .display-3 {
+    font-family: var(--font-display);
+    font-weight: 400;
+    letter-spacing: -0.01em;
+    font-size: clamp(1.9rem, 5.4vw, 2.9rem);
+    line-height: 1.06;
+  }
+  .lead {
+    font-size: 1.0625rem;
+    line-height: 1.7;
+  }
+
+  /* ---------------- Background treatments ----------------
+     A small, consistent vocabulary: cinematic night, ocean depth,
+     teal/champagne light fields, ivory paper, and a fine film grain.
+     Every layer is a gradient or a tiny SVG — no large raster textures. */
+
+  /* Night: midnight into deep ocean, lit from one corner. */
+  .bg-cinematic {
+    background-color: var(--color-midnight);
+    background-image:
+      radial-gradient(120% 80% at 100% 0%, rgb(15 106 99 / 0.28), transparent 55%),
+      radial-gradient(90% 70% at 0% 100%, rgb(18 48 122 / 0.55), transparent 60%),
+      linear-gradient(180deg, var(--color-midnight), #0a1638 70%, var(--color-midnight));
+  }
+  /* Ocean: a lifted navy used for alternating dark sections. */
+  .bg-ocean {
+    background-color: var(--color-navy);
+    background-image:
+      radial-gradient(70% 60% at 85% 20%, rgb(46 196 182 / 0.16), transparent 60%),
+      radial-gradient(80% 70% at 10% 90%, rgb(7 14 36 / 0.85), transparent 65%),
+      linear-gradient(160deg, #0c1d46, var(--color-navy) 45%, #071330);
+  }
+  /* Ivory paper: warm light falling from above, champagne at the edge. */
+  .bg-paper {
+    background-color: var(--color-ivory);
+    background-image:
+      radial-gradient(90% 60% at 80% 0%, rgb(255 255 255 / 0.7), transparent 60%),
+      radial-gradient(60% 50% at 0% 100%, rgb(228 200 143 / 0.18), transparent 70%);
+  }
+
+  /* Film grain over any surface. Put on a positioned parent; sits above
+     backgrounds and below content (content should be relative/z-[1]). */
+  .grain {
+    position: relative;
+    isolation: isolate;
+  }
+  .grain::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    background-image: url("/textures/grain.svg");
+    background-size: 240px 240px;
+    opacity: 0.07;
+    mix-blend-mode: overlay;
+  }
+  .grain-light::after {
+    opacity: 0.09;
+    mix-blend-mode: multiply;
+    filter: invert(1);
+  }
+
+  /* Resonance contours — Adore's signature wave lines, masked to fade at the edges. */
+  .contours {
+    background-image: url("/textures/contours.svg");
+    background-repeat: no-repeat;
+    background-size: cover;
+    background-position: center;
+    mask-image: radial-gradient(ellipse 70% 60% at 50% 55%, #000 30%, transparent 75%);
+  }
+
+  /* Champagne hairline — a thin, fading rule used to mark editorial structure. */
+  .hairline-gold {
+    height: 1px;
+    background: linear-gradient(90deg, transparent, rgb(228 200 143 / 0.6), transparent);
+  }
+
+  /* Smooth native accordion: animates <details> height where supported. */
+  .accordion {
+    interpolate-size: allow-keywords;
+  }
+  .accordion::details-content {
+    block-size: 0;
+    overflow: clip;
+    opacity: 0;
+    transition:
+      block-size var(--duration-settle) var(--ease-flow),
+      opacity var(--duration-settle) var(--ease-flow),
+      content-visibility var(--duration-settle) allow-discrete;
+  }
+  .accordion[open]::details-content {
+    block-size: auto;
+    opacity: 1;
+  }
+
   /* Quiet scroll reveal: CSS-only, enhancement where scroll-driven
      animations are supported. Elsewhere content is simply visible. */
   @supports (animation-timeline: view()) {
@@ -188,6 +353,15 @@
         animation-timeline: view();
         animation-range: entry 0% entry 55%;
       }
+    }
+  }
+
+  /* Drawn line art (stroke reveal). Needs pathLength="1" + stroke-dasharray 1. */
+  @media (prefers-reduced-motion: no-preference) {
+    .draw {
+      stroke-dasharray: 1;
+      animation: var(--animate-draw);
+      animation-delay: calc(var(--i, 0) * 180ms + 400ms);
     }
   }
 

@@ -1,13 +1,14 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { nav } from "@/content/site";
+import { event, nav } from "@/content/site";
 import { ButtonLink } from "@/components/ui/Button";
 import { Logo } from "@/components/ui/Logo";
 
 export function SiteHeader() {
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
+  const [active, setActive] = useState<string | null>(null);
   const toggleRef = useRef<HTMLButtonElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
 
@@ -16,6 +17,24 @@ export function SiteHeader() {
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+
+  // Active section: the nav target whose section currently spans the upper third of the viewport.
+  useEffect(() => {
+    const targets = nav
+      .map((n) => document.getElementById(n.href.slice(1)))
+      .filter((el): el is HTMLElement => el !== null);
+    const visible = new Map<string, boolean>();
+    const io = new IntersectionObserver(
+      (entries) => {
+        for (const e of entries) visible.set(e.target.id, e.isIntersecting);
+        const first = targets.find((t) => visible.get(t.id));
+        setActive(first ? `#${first.id}` : null);
+      },
+      { rootMargin: "-30% 0px -60% 0px" },
+    );
+    targets.forEach((t) => io.observe(t));
+    return () => io.disconnect();
   }, []);
 
   // Escape closes, focus returns to toggle; body scroll locked while open.
@@ -45,7 +64,7 @@ export function SiteHeader() {
   return (
     <header
       className={`fixed inset-x-0 top-0 z-50 pt-[env(safe-area-inset-top)] transition-[background-color,box-shadow,backdrop-filter] duration-(--duration-settle) ease-flow ${
-        solid ? "bg-midnight/90 shadow-[0_1px_0_rgb(247_242_232/0.08)] backdrop-blur-md" : "bg-transparent"
+        solid ? "bg-midnight/85 shadow-[0_1px_0_rgb(228_200_143/0.12)] backdrop-blur-md" : "bg-transparent"
       }`}
     >
       <a
@@ -60,22 +79,28 @@ export function SiteHeader() {
         </a>
 
         <nav aria-label="Primary" className="hidden lg:block">
-          <ul className="flex items-center gap-8">
-            {nav.map((item) => (
-              <li key={item.href}>
-                <a
-                  href={item.href}
-                  className="relative py-2 text-sm font-medium text-mist transition-colors hover:text-ivory after:absolute after:inset-x-0 after:-bottom-0.5 after:h-px after:origin-left after:scale-x-0 after:bg-cyan after:transition-transform after:duration-(--duration-settle) hover:after:scale-x-100"
-                >
-                  {item.label}
-                </a>
-              </li>
-            ))}
+          <ul className="flex items-center gap-7 xl:gap-9">
+            {nav.map((item) => {
+              const current = active === item.href;
+              return (
+                <li key={item.href}>
+                  <a
+                    href={item.href}
+                    aria-current={current ? "location" : undefined}
+                    className={`relative py-2 text-[0.85rem] font-medium tracking-[0.01em] transition-colors after:absolute after:inset-x-0 after:-bottom-0.5 after:h-px after:origin-left after:bg-champagne after:transition-transform after:duration-(--duration-settle) hover:text-ivory-bright hover:after:scale-x-100 ${
+                      current ? "text-ivory-bright after:scale-x-100" : "text-mist after:scale-x-0"
+                    }`}
+                  >
+                    {item.label}
+                  </a>
+                </li>
+              );
+            })}
           </ul>
         </nav>
 
         <div className="flex items-center gap-3">
-          <ButtonLink href="#register" variant="ivory" className="hidden min-h-11! px-5! text-sm! sm:inline-flex">
+          <ButtonLink href="#register" className="hidden min-h-11! px-6! text-sm! sm:inline-flex">
             Register
           </ButtonLink>
           <button
@@ -107,14 +132,24 @@ export function SiteHeader() {
         id="mobile-menu"
         ref={panelRef}
         hidden={!open}
-        className="h-[calc(100dvh-var(--header-h)-env(safe-area-inset-top))] overflow-y-auto overscroll-contain border-t border-ivory/10 bg-midnight lg:hidden"
+        className="bg-cinematic h-[calc(100dvh-var(--header-h)-env(safe-area-inset-top))] overflow-y-auto overscroll-contain border-t border-ivory/10 lg:hidden"
       >
         <nav aria-label="Mobile" className="wrap flex flex-col pb-[max(2rem,env(safe-area-inset-bottom))] pt-4">
           <ul className="flex flex-col">
             {nav.map((item, i) => (
               <li key={item.href} className="enter border-b border-ivory/10" style={{ ["--i" as string]: i }}>
-                <a href={item.href} onClick={close} className="display flex min-h-16 items-center justify-between text-[2rem] text-ivory-bright">
-                  {item.label}
+                <a
+                  href={item.href}
+                  onClick={close}
+                  aria-current={active === item.href ? "location" : undefined}
+                  className="display flex min-h-16 items-center justify-between text-[2rem] text-ivory-bright aria-[current]:text-champagne"
+                >
+                  <span className="flex items-baseline gap-4">
+                    <span aria-hidden="true" className="font-sans text-[0.7rem] font-bold tracking-[0.2em] text-champagne/70">
+                      0{i + 1}
+                    </span>
+                    {item.label}
+                  </span>
                   <span aria-hidden="true" className="text-base text-cyan">
                     ↘
                   </span>
@@ -123,11 +158,17 @@ export function SiteHeader() {
             ))}
           </ul>
           <ButtonLink href="#register" onClick={close} className="mt-8 w-full">
-            Reserve your place
+            Reserve Your Place
           </ButtonLink>
           <ButtonLink href="#support" onClick={close} variant="ghost-dark" className="mt-3 w-full">
-            Support the vision
+            Support the Vision
           </ButtonLink>
+          <p className="mt-8 text-[0.85rem] leading-relaxed text-mist-dim">
+            <span className="block font-semibold text-champagne">
+              {event.title} · {event.dateLabel}
+            </span>
+            {event.timeLabel} {event.timeNote.toLowerCase()} · {event.venue}
+          </p>
         </nav>
       </div>
     </header>

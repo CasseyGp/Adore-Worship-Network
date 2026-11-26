@@ -1,14 +1,18 @@
 import { event } from "@/content/site";
 import { EventRegistrationForm } from "@/components/forms/EventRegistrationForm";
+import { WaveDivider } from "@/components/art/WaveDivider";
 import { Countdown } from "@/components/ui/Countdown";
+import { ClockIcon, PinIcon } from "@/components/ui/Icons";
 import { SectionIntro } from "@/components/ui/SectionIntro";
 
 export function EventRegistration() {
   return (
-    <section id="register" aria-labelledby="register-title" className="section relative overflow-hidden bg-midnight">
-      <div aria-hidden="true" className="absolute inset-0 bg-[radial-gradient(ellipse_at_bottom_left,rgb(18_48_122/0.7),transparent_60%),radial-gradient(ellipse_at_top_right,rgb(240_184_92/0.08),transparent_50%)]" />
+    <section id="register" aria-labelledby="register-title" className="bg-cinematic grain section relative overflow-hidden py-[calc(var(--section-y)+2.5rem)]">
+      <WaveDivider fill="var(--color-ivory-bright)" position="top" />
+      <div aria-hidden="true" className="contours absolute inset-x-0 bottom-0 h-2/3 opacity-25" />
+      <WaveDivider fill="var(--color-sand)" />
 
-      <div className="wrap relative grid grid-cols-[minmax(0,1fr)] gap-12 lg:grid-cols-[1fr_minmax(0,30rem)] lg:gap-20">
+      <div className="wrap relative z-[1] grid grid-cols-[minmax(0,1fr)] gap-12 lg:grid-cols-[1fr_minmax(0,30rem)] lg:gap-20">
         <div className="flex flex-col gap-10">
           <SectionIntro
             id="register-title"
@@ -17,21 +21,43 @@ export function EventRegistration() {
               <>
                 An evening,
                 <br />
-                <em className="text-amber-soft">set apart.</em>
+                <em className="text-champagne">set apart.</em>
               </>
             }
-          />
+          >
+            <p>
+              Reserve your place for {event.title} — an intimate evening of music, worship, reflection, and renewal with Adore
+              Worship Movement.
+            </p>
+          </SectionIntro>
 
           {/* Date plaque */}
-          <div className="reveal flex items-stretch gap-6">
-            <time dateTime={event.startsAt} className="flex flex-col items-center justify-center rounded-card border border-amber/40 px-6 py-5 text-center">
-              <span className="display text-[4.5rem] leading-[0.85] text-amber">{event.day}</span>
-              <span className="eyebrow mt-2 text-[0.66rem] text-amber-soft">{event.weekday}</span>
+          <div className="reveal flex flex-col gap-6 sm:flex-row sm:items-stretch">
+            <time
+              dateTime={event.startsAt}
+              className="flex shrink-0 items-center gap-5 rounded-card border border-champagne/40 bg-midnight/40 px-6 py-5 sm:flex-col sm:justify-center sm:gap-0 sm:text-center"
+            >
+              <span className="display text-[4.5rem] leading-[0.85] text-champagne">{event.day}</span>
+              <span className="flex flex-col sm:items-center">
+                <span className="eyebrow text-[0.66rem] text-amber-soft sm:mt-2">{event.weekday}</span>
+                <span className="display text-xl text-ivory-bright sm:hidden">{event.monthYear}</span>
+              </span>
             </time>
-            <div className="flex flex-col justify-center gap-1">
-              <p className="display text-3xl text-ivory-bright">{event.monthYear}</p>
-              <p className="text-lg font-semibold text-cyan">{event.timeLabel}</p>
-              {event.venue ? <p className="text-[0.95rem] text-mist">{event.venue}</p> : null}
+            <div className="flex flex-col justify-center gap-3">
+              <p className="display hidden text-3xl text-ivory-bright sm:block">{event.monthYear}</p>
+              <p className="flex items-center gap-2.5 text-lg font-semibold text-cyan">
+                <ClockIcon className="size-5" />
+                {event.timeLabel} <span className="font-medium text-mist">{event.timeNote.toLowerCase()}</span>
+              </p>
+              {event.venue ? (
+                <p className="flex items-start gap-2.5 text-[0.95rem] leading-snug text-mist">
+                  <PinIcon className="mt-0.5 size-5 text-cyan" />
+                  <span>
+                    <span className="block font-semibold text-ivory">{event.venue}</span>
+                    {event.address?.full}
+                  </span>
+                </p>
+              ) : null}
             </div>
           </div>
 
@@ -46,7 +72,15 @@ export function EventRegistration() {
             <div>
               <dt className="eyebrow text-mist-dim">Venue</dt>
               <dd className="mt-2 leading-relaxed text-mist">
-                {event.venue ?? "To be announced. Registered guests will receive details by email once confirmed."}
+                {event.venue ? (
+                  <>
+                    {event.venue}
+                    <br />
+                    {event.address?.full}
+                  </>
+                ) : (
+                  "To be announced. Registered guests will receive details by email once confirmed."
+                )}
               </dd>
             </div>
             <div>
@@ -56,7 +90,7 @@ export function EventRegistration() {
           </dl>
         </div>
 
-        <div className="reveal rounded-[1.75rem] bg-ivory-bright p-6 text-ink shadow-lift scheme-light sm:p-9 lg:self-start">
+        <div className="reveal rounded-[1.75rem] bg-ivory-bright p-6 text-ink shadow-lift ring-1 ring-champagne/30 scheme-light sm:p-9 lg:self-start">
           <EventRegistrationForm />
         </div>
       </div>

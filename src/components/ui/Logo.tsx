@@ -15,7 +15,7 @@ export function Logo({ tone = "light", className = "" }: LogoProps) {
       <Image src={mark} alt="" width={40} height={39} sizes="40px" className="size-10 shrink-0" preload />
       <span className="flex flex-col leading-none">
         <span className="text-[1.05rem] font-extrabold tracking-[0.08em]">ADORE</span>
-        <span className={`mt-1.5 text-[0.56rem] font-bold tracking-[0.22em] ${sub}`}>WORSHIP MOVEMENT</span>
+        <span className={`mt-1.5 whitespace-nowrap text-[0.56rem] font-bold tracking-[0.22em] ${sub}`}>WORSHIP MOVEMENT</span>
       </span>
     </span>
   );
