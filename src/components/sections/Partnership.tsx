@@ -1,11 +1,13 @@
 import Image from "next/image";
 import mark from "@/assets/brand/adore-mark.png";
-import { event, partnership } from "@/content/site";
+import { series } from "@/content/events";
+import { partnership } from "@/content/site";
+import { WaveDivider } from "@/components/art/WaveDivider";
 import { TheragistMark } from "@/components/ui/Logo";
 
 export function Partnership() {
   return (
-    <section id="partnership" aria-labelledby="partnership-title" className="section relative overflow-hidden bg-ivory-bright text-ink scheme-light">
+    <section id="partnership" aria-labelledby="partnership-title" className="section relative overflow-hidden bg-ivory-bright pb-[calc(var(--section-y)+2rem)] text-ink scheme-light">
       <div className="wrap grid grid-cols-[minmax(0,1fr)] gap-14 lg:grid-cols-[minmax(0,6fr)_minmax(0,5fr)] lg:items-center lg:gap-20">
         <div className="flex flex-col gap-10">
           <div className="reveal flex flex-col gap-5">
@@ -64,7 +66,7 @@ export function Partnership() {
               </div>
             </div>
             <p className="relative z-[1] mt-8 text-center text-[0.78rem] tracking-[0.06em] text-on-dark-secondary">
-              Professional care partner for {event.name}
+              Professional care partner for {series.name}
             </p>
           </div>
 
@@ -78,6 +80,7 @@ export function Partnership() {
           </p>
         </div>
       </div>
+      <WaveDivider fill="var(--color-midnight)" />
     </section>
   );
 }

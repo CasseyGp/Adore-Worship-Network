@@ -1,5 +1,5 @@
 import "server-only";
-import { event } from "@/content/site";
+import { series } from "@/content/events";
 
 /** Labelled row in a notification. Values are always escaped before reaching HTML. */
 export interface Row {
@@ -30,7 +30,7 @@ export function escapeHtml(s: string) {
 export function submittedAt(date = new Date()) {
   return (
     new Intl.DateTimeFormat("en-NG", {
-      timeZone: event.timeZone,
+      timeZone: series.timeZone,
       dateStyle: "full",
       timeStyle: "short",
     }).format(date) + " (WAT)"

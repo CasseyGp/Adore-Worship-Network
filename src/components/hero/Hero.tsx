@@ -1,8 +1,10 @@
 import Image from "next/image";
 import worship from "@/assets/photos/worship-hero.jpeg";
-import { event } from "@/content/site";
+import { series } from "@/content/events";
+import { routes } from "@/content/site";
 import { LightRibbon } from "@/components/art/LightRibbon";
-import { Arrow, ButtonLink } from "@/components/ui/Button";
+import { ButtonLink } from "@/components/ui/Button";
+import { EventCta } from "@/components/ui/EventCta";
 import { TheragistMark } from "@/components/ui/Logo";
 
 const stagger = (i: number) => ({ ["--i" as string]: i });
@@ -58,7 +60,7 @@ export function Hero() {
         <div className="flex max-w-[40rem] flex-col gap-5 sm:gap-6 lg:max-w-[min(38rem,44vw)]">
           <div className="enter flex flex-col gap-2.5" style={stagger(1)}>
             <p className="eyebrow flex items-center gap-4 text-ivory">
-              {event.name}
+              {series.name}
               <span aria-hidden="true" className="h-px w-10 bg-champagne/70" />
             </p>
             <p className="eyebrow text-[0.68rem] text-cyan-soft">An Adore Worship Movement experience</p>
@@ -80,10 +82,8 @@ export function Hero() {
           </p>
 
           <div className="enter mt-1 flex flex-col gap-3 sm:flex-row sm:flex-wrap" style={stagger(4)}>
-            <ButtonLink href="#register" className="sm:min-w-56">
-              Reserve Your Place <Arrow />
-            </ButtonLink>
-            <ButtonLink href="#support" variant="ghost-dark" className="whitespace-nowrap bg-midnight/30 backdrop-blur-sm sm:min-w-52">
+            <EventCta className="sm:min-w-56" />
+            <ButtonLink href={routes.support} variant="ghost-dark" className="whitespace-nowrap bg-midnight/30 backdrop-blur-sm sm:min-w-52">
               Support the Vision
             </ButtonLink>
           </div>

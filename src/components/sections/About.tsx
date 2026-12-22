@@ -3,6 +3,7 @@ import prayer from "@/assets/photos/prayer-evening.jpeg";
 import heldInTears from "@/assets/photos/held-in-tears.jpeg";
 import { about, site } from "@/content/site";
 import { GoldLinesTexture } from "@/components/art/GoldLinesTexture";
+import { WaveDivider } from "@/components/art/WaveDivider";
 import { LayersIcon, PeopleIcon } from "@/components/ui/Icons";
 
 const pointIcons = [PeopleIcon, LayersIcon];
@@ -18,7 +19,7 @@ const pointIcons = [PeopleIcon, LayersIcon];
 export function About() {
   const [who, carry, why] = about.points;
   return (
-    <section id="about" aria-labelledby="about-title" className="bg-paper grain grain-light section relative overflow-hidden pt-[clamp(4rem,9vw,7rem)] text-ink scheme-light">
+    <section id="about" aria-labelledby="about-title" className="bg-paper grain grain-light section relative overflow-hidden pb-[calc(var(--section-y)+2rem)] text-ink scheme-light">
       <GoldLinesTexture className="inset-0 z-0 opacity-40" mask="radial-gradient(ellipse 50% 60% at 100% 0%, #000 20%, transparent 75%)" />
       <div className="wrap relative z-[1] grid grid-cols-[minmax(0,1fr)] gap-12 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] lg:items-center lg:gap-x-20">
         {/* Layered photographs */}
@@ -91,6 +92,7 @@ export function About() {
           ) : null}
         </div>
       </div>
+      <WaveDivider fill="var(--color-midnight)" />
     </section>
   );
 }

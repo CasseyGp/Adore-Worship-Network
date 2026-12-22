@@ -4,6 +4,7 @@
  */
 import { MAX_OUTREACH_ARMS, MOTIVATION_MAX, ROLE_OTHER, outreachArms, roleOptions } from "@/content/outreach";
 import { majorContributions, supportConfig } from "@/content/support";
+import { isWellFormedInviteCode } from "@/lib/invite-code";
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 const PHONE = /^\+?[0-9\s().-]{7,20}$/;
@@ -31,9 +32,12 @@ function clean<F extends string>(e: Errors<F>): Errors<F> {
 
 /* ---------------- Event registration ---------------- */
 
-export type EventField = "fullName" | "email" | "phone" | "consent" | "updates";
+export type EventField = "inviteCode" | "fullName" | "email" | "phone" | "consent" | "updates";
+
+export const INVITE_CODE_INVALID = "That invite code isn’t valid for this gathering. Please check it against your invitation.";
 
 export interface EventRegistrationInput {
+  inviteCode: string;
   fullName: string;
   email: string;
   phone: string;
@@ -43,6 +47,9 @@ export interface EventRegistrationInput {
 
 export function validateEventRegistration(v: EventRegistrationInput): Errors<EventField> {
   const e: Errors<EventField> = contactErrors(v);
+  // Shape only — whether the code is genuine is checked on the server (src/server/invite-codes.ts).
+  if (!v.inviteCode.trim()) e.inviteCode = "Please enter the invite code from your invitation.";
+  else if (!isWellFormedInviteCode(v.inviteCode)) e.inviteCode = INVITE_CODE_INVALID;
   if (!v.consent) e.consent = "Please confirm we may use these details to process your registration.";
   return clean(e);
 }

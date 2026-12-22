@@ -1,9 +1,11 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useEffect, useRef, useState } from "react";
 import { registerForEvent } from "@/server/actions/event-registration";
 import type { FormState } from "@/lib/forms/types";
 import { type EventField, validateEventRegistration } from "@/lib/forms/validation";
+import { formatInviteCode } from "@/lib/invite-code";
+import { site } from "@/content/site";
 import { Arrow } from "@/components/ui/Button";
 import { Checkbox, Field, FormNotice, Honeypot, RequiredMark, SubmitButton, describe, inputClass, valueOf } from "./fields";
 import { useClientValidation } from "./useClientValidation";
@@ -15,6 +17,7 @@ export function EventRegistrationForm() {
   const { clientErrors, onSubmit, clear } = useClientValidation<EventField>(
     (fd) =>
     validateEventRegistration({
+      inviteCode: String(fd.get("inviteCode") ?? ""),
       fullName: String(fd.get("fullName") ?? ""),
       email: String(fd.get("email") ?? ""),
       phone: String(fd.get("phone") ?? ""),
@@ -24,6 +27,18 @@ export function EventRegistrationForm() {
     action,
   );
   const errors = clientErrors ?? state.errors ?? {};
+
+  // Personal invite links look like /register?code=XXXX-XXXX-XXXX — fill the code in for the guest.
+  // Read after hydration (not via useSearchParams) so the page itself stays static.
+  const codeRef = useRef<HTMLInputElement>(null);
+  const [fromLink, setFromLink] = useState(false);
+  useEffect(() => {
+    const code = new URLSearchParams(window.location.search).get("code");
+    if (code && codeRef.current && !codeRef.current.value) {
+      codeRef.current.value = formatInviteCode(code).slice(0, 20);
+      setFromLink(true);
+    }
+  }, []);
 
   if (state.status === "accepted") {
     return <FormNotice state={state} />;
@@ -37,9 +52,53 @@ export function EventRegistrationForm() {
           Reserve your place
         </h3>
         <p className="mt-2 text-sm text-muted">
-          Fields marked <RequiredMark /> are required.
+          Registration is by invitation. Fields marked <RequiredMark /> are required.
         </p>
       </div>
+
+      <Field
+        id="ev-inviteCode"
+        label="Invite code"
+        required
+        error={errors.inviteCode}
+        hint={
+          fromLink ? (
+            "Filled in from your invitation link."
+          ) : (
+            <>
+              You’ll find it on your invitation, e.g. 7KQ3-M9XD-A2BC.
+              {site.contactEmail ? (
+                <>
+                  {" "}
+                  No code?{" "}
+                  <a href={`mailto:${site.contactEmail}?subject=Worship%20Therapy%20invite%20code`} className="font-semibold text-teal-deep underline underline-offset-2">
+                    Ask the team
+                  </a>
+                  .
+                </>
+              ) : null}
+            </>
+          )
+        }
+      >
+        <input
+          ref={codeRef}
+          id="ev-inviteCode"
+          name="inviteCode"
+          autoComplete="off"
+          autoCapitalize="characters"
+          spellCheck={false}
+          maxLength={20}
+          placeholder="XXXX-XXXX-XXXX"
+          defaultValue={valueOf(state, "inviteCode")}
+          onChange={() => {
+            clear("inviteCode");
+            setFromLink(false);
+          }}
+          className={`${inputClass("light", !!errors.inviteCode)} font-mono tracking-[0.12em] uppercase`}
+          {...describe("ev-inviteCode", errors.inviteCode, true)}
+        />
+      </Field>
 
       <Field id="ev-fullName" label="Full name" required error={errors.fullName}>
         <input

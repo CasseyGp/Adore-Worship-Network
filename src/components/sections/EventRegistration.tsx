@@ -1,16 +1,15 @@
-import { event } from "@/content/site";
+import type { EventDetails } from "@/content/types";
 import { EventRegistrationForm } from "@/components/forms/EventRegistrationForm";
 import { WaveDivider } from "@/components/art/WaveDivider";
 import { Countdown } from "@/components/ui/Countdown";
 import { ClockIcon, PinIcon } from "@/components/ui/Icons";
 import { SectionIntro } from "@/components/ui/SectionIntro";
 
-export function EventRegistration() {
+export function EventRegistration({ event }: { event: EventDetails }) {
   return (
-    <section id="register" aria-labelledby="register-title" className="bg-cinematic grain section relative overflow-hidden py-[calc(var(--section-y)+2.5rem)]">
-      <WaveDivider fill="var(--color-ivory-bright)" position="top" />
+    <section id="register" aria-labelledby="register-title" className="bg-cinematic grain section relative overflow-hidden pb-[calc(var(--section-y)+2.5rem)]">
       <div aria-hidden="true" className="contours absolute inset-x-0 bottom-0 h-2/3 opacity-25" />
-      <WaveDivider fill="var(--color-sand)" />
+      <WaveDivider fill="var(--color-midnight)" />
 
       <div className="wrap relative z-[1] grid grid-cols-[minmax(0,1fr)] gap-12 lg:grid-cols-[1fr_minmax(0,30rem)] lg:gap-20">
         <div className="flex flex-col gap-10">
@@ -27,7 +26,7 @@ export function EventRegistration() {
           >
             <p>
               Reserve your place for {event.title} — an intimate evening of music, worship, reflection, and renewal with Adore
-              Worship Movement.
+              Worship Movement. Places are by invitation: have your invite code ready.
             </p>
           </SectionIntro>
 
@@ -47,7 +46,7 @@ export function EventRegistration() {
               <p className="display hidden text-3xl text-ivory-bright sm:block">{event.monthYear}</p>
               <p className="flex items-center gap-2.5 text-lg font-semibold text-cyan">
                 <ClockIcon className="size-5" />
-                {event.timeLabel} <span className="font-medium text-mist">{event.timeNote.toLowerCase()}</span>
+                {event.timeLabel} {event.timeNote ? <span className="font-medium text-mist">{event.timeNote.toLowerCase()}</span> : null}
               </p>
               {event.venue ? (
                 <p className="flex items-start gap-2.5 text-[0.95rem] leading-snug text-mist">
@@ -65,7 +64,7 @@ export function EventRegistration() {
             <p className="text-[0.85rem] text-mist-dim">
               Counting down to {event.dateLabel}, {event.timeLabel} (West Africa Time)
             </p>
-            <Countdown />
+            <Countdown event={event} />
           </div>
 
           <dl className="reveal grid gap-6 border-t border-ivory/10 pt-8 sm:grid-cols-2">

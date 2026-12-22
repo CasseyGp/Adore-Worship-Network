@@ -1,3 +1,4 @@
+import Link from "next/link";
 import type { ComponentPropsWithoutRef } from "react";
 
 export type ButtonVariant = "primary" | "ivory" | "ghost-dark" | "ghost-light" | "navy";
@@ -21,8 +22,13 @@ export function buttonClass(variant: ButtonVariant = "primary", extra = "") {
 
 type LinkProps = ComponentPropsWithoutRef<"a"> & { variant?: ButtonVariant };
 
+/** Same-site paths go through next/link (prefetched, client-side); anything else (mailto:, external) is a plain anchor. */
+export function SmartLink({ href = "", ...props }: ComponentPropsWithoutRef<"a">) {
+  return href.startsWith("/") && !href.startsWith("//") ? <Link href={href} {...props} /> : <a href={href} {...props} />;
+}
+
 export function ButtonLink({ variant = "primary", className = "", ...props }: LinkProps) {
-  return <a className={buttonClass(variant, className)} {...props} />;
+  return <SmartLink className={buttonClass(variant, className)} {...props} />;
 }
 
 export function Arrow({ className = "" }: { className?: string }) {

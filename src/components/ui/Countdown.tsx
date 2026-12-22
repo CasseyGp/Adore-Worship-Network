@@ -1,9 +1,7 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
-import { event } from "@/content/site";
-
-const target = Date.parse(event.startsAt); // absolute instant — correct in every visitor timezone
+import type { EventDetails } from "@/content/types";
 
 /** One shared ticker aligned to the second boundary; stops when nothing is subscribed. */
 function subscribe(onTick: () => void) {
@@ -20,7 +18,7 @@ const getSnapshot = () => Math.floor(Date.now() / 1000);
 // Prerendered HTML can't know the visitor's clock — render a neutral frame, then hydrate.
 const getServerSnapshot = () => null;
 
-const lagosDay = (ms: number) => new Intl.DateTimeFormat("en-CA", { timeZone: event.timeZone }).format(ms);
+const zonedDay = (ms: number, timeZone: string) => new Intl.DateTimeFormat("en-CA", { timeZone }).format(ms);
 
 const units = [
   { key: "days", label: "Days", s: 86400 },
@@ -38,13 +36,14 @@ function split(totalSeconds: number) {
   });
 }
 
-export function Countdown({ className = "" }: { className?: string }) {
+export function Countdown({ event, className = "" }: { event: EventDetails; className?: string }) {
+  const target = Date.parse(event.startsAt); // absolute instant — correct in every visitor timezone
   const nowSec = useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
   const remaining = nowSec === null ? null : Math.max(0, Math.floor(target / 1000) - nowSec);
 
   if (remaining === 0 && nowSec !== null) {
     // Event day: say so. After the event day the countdown simply steps aside — no expired-event messaging.
-    if (lagosDay(nowSec * 1000) !== lagosDay(target)) return null;
+    if (zonedDay(nowSec * 1000, event.timeZone) !== zonedDay(target, event.timeZone)) return null;
     return (
       <div className={`rounded-card border border-amber/35 bg-midnight/60 px-6 py-6 ${className}`} role="status">
         <p className="eyebrow text-amber">Today</p>

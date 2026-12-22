@@ -23,9 +23,8 @@ const impact = [
 export function Support() {
   const transfer = getTransferDetails();
   return (
-    <section id="support" aria-labelledby="support-title" className="bg-ocean grain section relative overflow-hidden py-[calc(var(--section-y)+2.5rem)]">
-      <WaveDivider fill="var(--color-sand)" position="top" />
-      <WaveDivider fill="var(--color-ivory)" />
+    <section id="support" aria-labelledby="support-title" className="bg-ocean grain section relative overflow-hidden pb-[calc(var(--section-y)+2.5rem)]">
+      <WaveDivider fill="var(--color-midnight)" />
       <div aria-hidden="true" className="absolute inset-0 bg-[radial-gradient(ellipse_at_top_left,rgb(240_184_92/0.12),transparent_50%)]" />
       <div aria-hidden="true" className="contours absolute inset-x-0 top-0 h-1/2 opacity-30" />
 

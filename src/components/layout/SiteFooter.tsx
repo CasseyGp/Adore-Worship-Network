@@ -1,11 +1,16 @@
 import Image from "next/image";
+import Link from "next/link";
 import praise from "@/assets/photos/praise-golden.jpg";
-import { event, nav, site } from "@/content/site";
-import { Arrow, ButtonLink } from "@/components/ui/Button";
+import { series } from "@/content/events";
+import { nav, routes, site } from "@/content/site";
+import { getEventTimeline, placeText, timeText } from "@/lib/events";
+import { ButtonLink } from "@/components/ui/Button";
+import { EventCta } from "@/components/ui/EventCta";
 import { Logo, TheragistMark } from "@/components/ui/Logo";
 import { Waveform } from "@/components/ui/Waveform";
 
-export function SiteFooter() {
+export async function SiteFooter() {
+  const { next, featured } = await getEventTimeline();
   return (
     <footer className="bg-cinematic grain relative overflow-hidden pb-[max(2rem,env(safe-area-inset-bottom))]">
       {/* Closing invitation — bookends the hero: worshipper in golden light, type on the night side.
@@ -39,26 +44,26 @@ export function SiteFooter() {
             Make room for a <em className="text-champagne">different kind of evening.</em>
           </h2>
           <p className="reveal relative max-w-xl text-[1.0625rem] leading-relaxed text-mist">
-            Join Adore Worship Movement for {event.name} — an intimate experience of music, worship, reflection, and renewal.
+            {next
+              ? `Join Adore Worship Movement for ${series.name} — an intimate experience of music, worship, reflection, and renewal.`
+              : `The next ${series.name} gathering is being prepared — an intimate experience of music, worship, reflection, and renewal.`}
           </p>
-          <div className="reveal relative flex flex-col gap-2">
-            <p className="eyebrow text-amber-soft">
-              <time dateTime={event.startsAt}>
-                <span className="whitespace-nowrap">{event.dateLabel}</span> ·{" "}
-                <span className="whitespace-nowrap">
-                  {event.timeLabel} {event.timeNote}
-                </span>
-              </time>
-            </p>
-            <p className="text-[0.95rem] text-mist">
-              {event.venue} · {event.address?.full}
-            </p>
-          </div>
+          {next ? (
+            <div className="reveal relative flex flex-col gap-2">
+              <p className="eyebrow text-amber-soft">
+                <time dateTime={next.startsAt}>
+                  <span className="whitespace-nowrap">{next.dateLabel}</span> ·{" "}
+                  <span className="whitespace-nowrap">{timeText(next)}</span>
+                </time>
+              </p>
+              <p className="text-[0.95rem] text-mist">{placeText(next).replace(", ", " · ")}</p>
+            </div>
+          ) : (
+            <p className="eyebrow reveal relative text-amber-soft">Next date · to be announced</p>
+          )}
           <div className="reveal relative flex w-full flex-col gap-3 sm:w-auto sm:flex-row">
-            <ButtonLink href="#register">
-              Reserve Your Place <Arrow />
-            </ButtonLink>
-            <ButtonLink href="#support" variant="ghost-dark">
+            <EventCta />
+            <ButtonLink href={routes.support} variant="ghost-dark">
               Support the Vision
             </ButtonLink>
           </div>
@@ -71,18 +76,18 @@ export function SiteFooter() {
             <Logo />
             <p className="max-w-sm text-[0.92rem] leading-relaxed text-mist-dim">{site.description}</p>
             <p className="flex flex-wrap items-center gap-2 text-[0.85rem] text-mist-dim">
-              {event.name} is presented in collaboration with <TheragistMark className="text-ivory" />
+              {series.name} is presented in collaboration with <TheragistMark className="text-ivory" />
             </p>
           </div>
 
           <nav aria-label="Footer">
             <h2 className="eyebrow text-mist-dim">Explore</h2>
             <ul className="mt-4 grid grid-cols-2 gap-x-6 md:grid-cols-1">
-              {[...nav, { label: "Register", href: "#register" }].map((n) => (
+              {[{ label: "Home", href: routes.home }, ...nav, { label: "Register", href: routes.register }].map((n) => (
                 <li key={n.href}>
-                  <a href={n.href} className="inline-flex min-h-11 items-center text-[0.95rem] text-mist transition-colors hover:text-ivory">
+                  <Link href={n.href} className="inline-flex min-h-11 items-center text-[0.95rem] text-mist transition-colors hover:text-ivory">
                     {n.label}
-                  </a>
+                  </Link>
                 </li>
               ))}
             </ul>
@@ -112,7 +117,7 @@ export function SiteFooter() {
         </div>
 
         <p className="mt-12 border-t border-champagne/15 pt-6 text-[0.8rem] text-mist-dim">
-          © {new Date(event.startsAt).getFullYear()} {site.name}. All rights reserved. · {site.tagline}
+          © {new Date(featured?.startsAt ?? "2026-01-01").getFullYear()} {site.name}. All rights reserved. · {site.tagline}
         </p>
       </div>
     </footer>

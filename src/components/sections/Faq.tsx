@@ -1,14 +1,19 @@
-import { event, faqs, site } from "@/content/site";
+import { getFaqs, routes, site } from "@/content/site";
+import { getEventTimeline, placeText, timeText } from "@/lib/events";
+import { SmartLink } from "@/components/ui/Button";
 import { GoldLinesTexture } from "@/components/art/GoldLinesTexture";
+import { WaveDivider } from "@/components/art/WaveDivider";
 import { SectionIntro } from "@/components/ui/SectionIntro";
 
 /**
  * Native <details> accordion — keyboard and screen-reader friendly with zero JS.
  * `.accordion` animates the open/close height where the browser supports ::details-content.
  */
-export function Faq() {
+export async function Faq() {
+  const { next } = await getEventTimeline();
+  const faqs = getFaqs(next);
   return (
-    <section id="faq" aria-labelledby="faq-title" className="bg-paper section relative isolate overflow-hidden text-ink scheme-light">
+    <section id="faq" aria-labelledby="faq-title" className="bg-paper section relative isolate overflow-hidden pb-[calc(var(--section-y)+2rem)] text-ink scheme-light">
       <GoldLinesTexture
         className="inset-0 -z-10 opacity-45"
         mask="radial-gradient(ellipse 55% 75% at 0% 100%, #000 20%, transparent 75%), radial-gradient(ellipse 45% 55% at 100% 0%, #000 15%, transparent 70%)"
@@ -27,15 +32,28 @@ export function Faq() {
           />
           <div className="reveal rounded-card border border-sand-line bg-ivory-bright p-5 text-[0.92rem] leading-relaxed text-slate shadow-card">
             <p className="eyebrow text-[0.64rem] text-champagne-deep">At a glance</p>
-            <p className="mt-2 font-semibold text-navy">{event.title}</p>
-            <p>
-              <time dateTime={event.startsAt}>
-                {event.dateLabel} · {event.timeLabel} {event.timeNote.toLowerCase()}
-              </time>
-            </p>
-            <p className="mt-1">
-              {event.venue}, {event.address?.full}
-            </p>
+            {next ? (
+              <>
+                <p className="mt-2 font-semibold text-navy">{next.title}</p>
+                <p>
+                  <time dateTime={next.startsAt}>
+                    {next.dateLabel} · {timeText(next)}
+                  </time>
+                </p>
+                <p className="mt-1">{placeText(next)}</p>
+              </>
+            ) : (
+              <>
+                <p className="mt-2 font-semibold text-navy">Next gathering: to be announced</p>
+                <p>
+                  New dates are published on the{" "}
+                  <SmartLink href={routes.events} className="font-semibold text-teal-deep underline decoration-teal-deep/30 underline-offset-4 hover:decoration-teal-deep">
+                    events page
+                  </SmartLink>{" "}
+                  as soon as they’re confirmed.
+                </p>
+              </>
+            )}
             {site.contactEmail ? (
               <a
                 href={`mailto:${site.contactEmail}`}
@@ -67,19 +85,20 @@ export function Faq() {
               <div className="max-w-2xl pb-7 pl-12 pr-4 leading-relaxed text-slate sm:pr-16">
                 <p>{f.answer}</p>
                 {f.link ? (
-                  <a
+                  <SmartLink
                     href={f.link.href}
                     className="mt-3 inline-flex min-h-11 items-center gap-2 font-semibold text-teal-deep underline decoration-teal-deep/30 underline-offset-4 hover:decoration-teal-deep"
                   >
                     {f.link.label}
                     <span aria-hidden="true">→</span>
-                  </a>
+                  </SmartLink>
                 ) : null}
               </div>
             </details>
           ))}
         </div>
       </div>
+      <WaveDivider fill="var(--color-midnight)" />
     </section>
   );
 }

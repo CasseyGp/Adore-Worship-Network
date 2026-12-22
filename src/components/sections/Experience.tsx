@@ -2,7 +2,7 @@ import Image from "next/image";
 import hands from "@/assets/photos/hands-joined.jpeg";
 import { partnership, pillars } from "@/content/site";
 import { WaveDivider } from "@/components/art/WaveDivider";
-import { Arrow, ButtonLink } from "@/components/ui/Button";
+import { EventCta } from "@/components/ui/EventCta";
 import { LeafIcon, RingsIcon, WaveIcon } from "@/components/ui/Icons";
 import { TheragistMark } from "@/components/ui/Logo";
 
@@ -47,9 +47,7 @@ export function Experience() {
             space — each making room for the others.
           </p>
           <div className="mt-2 flex flex-col gap-3 sm:flex-row">
-            <ButtonLink href="#register" variant="ghost-dark" className="border-champagne/60! text-champagne hover:border-champagne! hover:bg-champagne/10">
-              Reserve Your Place <Arrow />
-            </ButtonLink>
+            <EventCta variant="ghost-dark" className="border-champagne/60! text-champagne hover:border-champagne! hover:bg-champagne/10" />
           </div>
         </div>
 
@@ -95,7 +93,7 @@ export function Experience() {
         </div>
       </div>
 
-      <WaveDivider fill="var(--color-ivory-bright)" />
+      <WaveDivider fill="var(--color-midnight)" />
     </section>
   );
 }

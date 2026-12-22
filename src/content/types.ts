@@ -1,6 +1,6 @@
 export interface NavItem {
   label: string;
-  href: `#${string}`;
+  href: `/${string}`;
 }
 
 export interface EventAddress {
@@ -15,12 +15,16 @@ export interface EventAddress {
 }
 
 export interface EventDetails {
+  /** Stable id, e.g. "worship-therapy-2026-12" */
+  slug: string;
   name: string;
   title: string;
   presentedBy: string;
   partner: string;
   /** ISO 8601 with offset — West Africa Time */
   startsAt: string;
+  /** When the gathering closes; defaults to four hours after it starts. Moves it from upcoming to past. */
+  endsAt?: string;
   /** IANA zone the event is held in */
   timeZone: string;
   dateLabel: string;

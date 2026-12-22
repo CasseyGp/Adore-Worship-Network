@@ -1,14 +1,23 @@
 "use client";
 
+import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { event, nav } from "@/content/site";
+import { nav, routes } from "@/content/site";
 import { ButtonLink } from "@/components/ui/Button";
 import { Logo } from "@/components/ui/Logo";
 
-export function SiteHeader() {
+/** The gathering open for registration, if any — decides the header's call to action. */
+interface NextGathering {
+  title: string;
+  dateLabel: string;
+  time: string;
+  venue: string | null;
+}
+
+export function SiteHeader({ next }: { next: NextGathering | null }) {
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
-  const [active, setActive] = useState<string | null>(null);
   const toggleRef = useRef<HTMLButtonElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
 
@@ -19,23 +28,9 @@ export function SiteHeader() {
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
-  // Active section: the nav target whose section currently spans the upper third of the viewport.
-  useEffect(() => {
-    const targets = nav
-      .map((n) => document.getElementById(n.href.slice(1)))
-      .filter((el): el is HTMLElement => el !== null);
-    const visible = new Map<string, boolean>();
-    const io = new IntersectionObserver(
-      (entries) => {
-        for (const e of entries) visible.set(e.target.id, e.isIntersecting);
-        const first = targets.find((t) => visible.get(t.id));
-        setActive(first ? `#${first.id}` : null);
-      },
-      { rootMargin: "-30% 0px -60% 0px" },
-    );
-    targets.forEach((t) => io.observe(t));
-    return () => io.disconnect();
-  }, []);
+  // Current page: exact match, or any page nested beneath a nav item.
+  const pathname = usePathname();
+  const isCurrent = (href: string) => pathname === href || pathname.startsWith(`${href}/`);
 
   // Escape closes, focus returns to toggle; body scroll locked while open.
   useEffect(() => {
@@ -74,25 +69,25 @@ export function SiteHeader() {
         Skip to content
       </a>
       <div className="wrap flex h-(--header-h) items-center justify-between gap-6">
-        <a href="#top" aria-label="Adore Worship Movement — home" className="text-ivory" onClick={close}>
+        <Link href={routes.home} aria-label="Adore Worship Movement — home" className="text-ivory" onClick={close}>
           <Logo />
-        </a>
+        </Link>
 
         <nav aria-label="Primary" className="hidden lg:block">
           <ul className="flex items-center gap-7 xl:gap-9">
             {nav.map((item) => {
-              const current = active === item.href;
+              const current = isCurrent(item.href);
               return (
                 <li key={item.href}>
-                  <a
+                  <Link
                     href={item.href}
-                    aria-current={current ? "location" : undefined}
+                    aria-current={current ? "page" : undefined}
                     className={`relative py-2 text-[0.85rem] font-medium tracking-[0.01em] transition-colors after:absolute after:inset-x-0 after:-bottom-0.5 after:h-px after:origin-left after:bg-champagne after:transition-transform after:duration-(--duration-settle) hover:text-ivory-bright hover:after:scale-x-100 ${
                       current ? "text-ivory-bright after:scale-x-100" : "text-mist after:scale-x-0"
                     }`}
                   >
                     {item.label}
-                  </a>
+                  </Link>
                 </li>
               );
             })}
@@ -100,8 +95,8 @@ export function SiteHeader() {
         </nav>
 
         <div className="flex items-center gap-3">
-          <ButtonLink href="#register" className="hidden min-h-11! px-6! text-sm! sm:inline-flex">
-            Register
+          <ButtonLink href={next ? routes.register : routes.outreach} className="hidden min-h-11! whitespace-nowrap px-6! text-sm! sm:inline-flex">
+            {next ? "Register" : "Join Us"}
           </ButtonLink>
           <button
             ref={toggleRef}
@@ -138,10 +133,10 @@ export function SiteHeader() {
           <ul className="flex flex-col">
             {nav.map((item, i) => (
               <li key={item.href} className="enter border-b border-ivory/10" style={{ ["--i" as string]: i }}>
-                <a
+                <Link
                   href={item.href}
                   onClick={close}
-                  aria-current={active === item.href ? "location" : undefined}
+                  aria-current={isCurrent(item.href) ? "page" : undefined}
                   className="display flex min-h-16 items-center justify-between text-[2rem] text-ivory-bright aria-[current]:text-champagne"
                 >
                   <span className="flex items-baseline gap-4">
@@ -151,23 +146,33 @@ export function SiteHeader() {
                     {item.label}
                   </span>
                   <span aria-hidden="true" className="text-base text-cyan">
-                    ↘
+                    →
                   </span>
-                </a>
+                </Link>
               </li>
             ))}
           </ul>
-          <ButtonLink href="#register" onClick={close} className="mt-8 w-full">
-            Reserve Your Place
+          <ButtonLink href={next ? routes.register : routes.events} onClick={close} className="mt-8 w-full">
+            {next ? "Reserve Your Place" : "Explore Events"}
           </ButtonLink>
-          <ButtonLink href="#support" onClick={close} variant="ghost-dark" className="mt-3 w-full">
+          <ButtonLink href={routes.support} onClick={close} variant="ghost-dark" className="mt-3 w-full">
             Support the Vision
           </ButtonLink>
           <p className="mt-8 text-[0.85rem] leading-relaxed text-mist-dim">
-            <span className="block font-semibold text-champagne">
-              {event.title} · {event.dateLabel}
-            </span>
-            {event.timeLabel} {event.timeNote.toLowerCase()} · {event.venue}
+            {next ? (
+              <>
+                <span className="block font-semibold text-champagne">
+                  {next.title} · {next.dateLabel}
+                </span>
+                {next.time}
+                {next.venue ? ` · ${next.venue}` : ""}
+              </>
+            ) : (
+              <>
+                <span className="block font-semibold text-champagne">Worship Therapy</span>
+                The next gathering will be announced soon.
+              </>
+            )}
           </p>
         </nav>
       </div>

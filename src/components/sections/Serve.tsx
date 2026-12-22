@@ -3,6 +3,7 @@ import embrace from "@/assets/photos/embrace.jpeg";
 import { MAX_OUTREACH_ARMS, outreachArms } from "@/content/outreach";
 import { MemberRegistrationForm } from "@/components/forms/MemberRegistrationForm";
 import { SectionIntro } from "@/components/ui/SectionIntro";
+import { WaveDivider } from "@/components/art/WaveDivider";
 
 /**
  * Member registration & outreach deployment.
@@ -11,7 +12,7 @@ import { SectionIntro } from "@/components/ui/SectionIntro";
  */
 export function Serve() {
   return (
-    <section id="serve" aria-labelledby="serve-title" className="grain grain-light section relative overflow-hidden bg-sand text-ink scheme-light">
+    <section id="serve" aria-labelledby="serve-title" className="grain grain-light section relative overflow-hidden bg-sand pb-[calc(var(--section-y)+2rem)] text-ink scheme-light">
       <div aria-hidden="true" className="absolute inset-0 bg-[radial-gradient(ellipse_at_90%_0%,rgb(255_255_255/0.55),transparent_55%)]" />
       <div className="wrap relative z-[1] flex flex-col gap-12 lg:gap-16">
         <div className="grid grid-cols-[minmax(0,1fr)] gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,22rem)] lg:items-end lg:gap-20">
@@ -73,6 +74,7 @@ export function Serve() {
           <MemberRegistrationForm />
         </div>
       </div>
+      <WaveDivider fill="var(--color-midnight)" />
     </section>
   );
 }

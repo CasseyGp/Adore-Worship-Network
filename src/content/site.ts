@@ -1,3 +1,4 @@
+import { series } from "./events";
 import type { EventDetails, FaqItem, NavItem, Pillar } from "./types";
 
 export const site = {
@@ -12,39 +13,27 @@ export const site = {
   socials: [] as { label: string; href: string }[],
 };
 
-export const event: EventDetails = {
-  name: "Worship Therapy",
-  /** Full title of this gathering, used where the event is presented on its own. */
-  title: "Worship Therapy Experience",
-  presentedBy: "Adore Worship Movement",
-  partner: "Theragist",
-  startsAt: "2026-12-11T17:00:00+01:00",
-  timeZone: "Africa/Lagos",
-  dateLabel: "Friday, December 11, 2026",
-  weekday: "Friday",
-  day: "11",
-  month: "December",
-  monthYear: "December 2026",
-  timeLabel: "5:00 PM",
-  timeNote: "Prompt",
-  venue: "1 Oak Apartments Guzape",
-  address: {
-    street: "1146 Adamu Aliero Crescent",
-    locality: "Guzape",
-    city: "Abuja",
-    region: "FCT",
-    country: "NG",
-    full: "1146 Adamu Aliero Crescent, Guzape, Abuja, FCT.",
-  },
-};
+/** Every page of the site, in one place so links never drift from the routes. */
+export const routes = {
+  home: "/",
+  events: "/events",
+  about: "/about",
+  experience: "/experience",
+  theragist: "/theragist",
+  outreach: "/outreach",
+  support: "/support",
+  faq: "/faq",
+  register: "/register",
+} as const;
 
 export const nav: NavItem[] = [
-  { label: "About", href: "#about" },
-  { label: "The Experience", href: "#experience" },
-  { label: "Theragist", href: "#partnership" },
-  { label: "Outreach", href: "#serve" },
-  { label: "Support", href: "#support" },
-  { label: "FAQ", href: "#faq" },
+  { label: "About", href: routes.about },
+  { label: "Events", href: routes.events },
+  { label: "The Experience", href: routes.experience },
+  { label: "Theragist", href: routes.theragist },
+  { label: "Outreach", href: routes.outreach },
+  { label: "Support", href: routes.support },
+  { label: "FAQ", href: routes.faq },
 ];
 
 export const about = {
@@ -100,45 +89,64 @@ export const partnership = {
     "If you are in crisis or need urgent help, please contact local emergency services rather than waiting for the event.",
 };
 
-export const faqs: FaqItem[] = [
-  {
-    question: "What is Worship Therapy?",
-    answer:
-      "An exclusive evening of deep music, healing, renewal, and therapeutic sessions, presented by Adore Worship Movement in collaboration with Theragist.",
-  },
-  {
-    question: "When is the event?",
-    answer:
-      "Friday, December 11, 2026, at 5:00 PM prompt (West Africa Time) — the evening begins on time. The full programme will be shared once confirmed.",
-  },
-  {
-    question: "Where is the event?",
-    answer: "1 Oak Apartments Guzape — 1146 Adamu Aliero Crescent, Guzape, Abuja, FCT.",
-  },
-  {
-    question: "How do I reserve my place?",
-    answer:
-      "Complete the “Reserve your place” form on this page with your name, email address and phone number.",
-    link: { href: "#register", label: "Go to event registration" },
-  },
-  {
-    question: "Is giving compulsory?",
-    answer:
-      "No. Giving is entirely voluntary and separate from event registration — you can reserve your place and attend without giving.",
-  },
-  {
-    question: "How can I contact the team?",
-    answer: "Email the Adore Worship Movement team at adoreglobalnetwork@gmail.com.",
-    link: { href: "mailto:adoreglobalnetwork@gmail.com", label: "Send an email" },
-  },
-  {
-    question: "How does the Theragist partnership work?",
-    answer:
-      "Adore Worship Movement leads the worship vision and spiritual experience. Theragist, which connects people with certified and professional therapists, contributes professional therapeutic connection and support within the event’s confirmed scope.",
-  },
-  {
-    question: "Do I need to join an outreach to attend?",
-    answer:
-      "No. Member registration and outreach deployment is a separate form for those who feel called to serve with Adore. You don’t need it to attend Worship Therapy.",
-  },
-];
+/** FAQ answers about dates and places follow the gathering that is open for registration, if any. */
+export function getFaqs(next: EventDetails | null): FaqItem[] {
+  const when = next
+    ? {
+        question: "When is the next gathering?",
+        answer: `${next.dateLabel}, at ${[next.timeLabel, next.timeNote.toLowerCase()].filter(Boolean).join(" ")} (West Africa Time)${next.timeNote ? " — the evening begins on time" : ""}. The full programme will be shared once confirmed.`,
+      }
+    : {
+        question: "When is the next gathering?",
+        answer: `The next ${series.name} gathering hasn’t been announced yet. New dates appear on the events page as soon as they’re confirmed, along with every past gathering.`,
+        link: { href: routes.events, label: "See upcoming and past events" },
+      };
+  return [
+    {
+      question: "What is Worship Therapy?",
+      answer:
+        "An exclusive evening of deep music, healing, renewal, and therapeutic sessions, presented by Adore Worship Movement in collaboration with Theragist.",
+    },
+    when,
+    ...(next
+      ? [
+          {
+            question: "Where is it held?",
+            answer: next.venue ? [next.venue, next.address?.full].filter(Boolean).join(" — ") : "The venue will be announced to registered guests by email once confirmed.",
+          },
+          {
+            question: "How do I reserve my place?",
+            answer: "Worship Therapy is by invitation. Enter the invite code from your invitation — or open your personal invitation link — on the registration page, then add your name, email address and phone number. If you were expecting an invitation but don’t have a code, email the team.",
+            link: { href: routes.register, label: "Go to event registration" },
+          },
+        ]
+      : [
+          {
+            question: "How do I reserve my place?",
+            answer:
+              "Registration opens on this site whenever a new gathering is announced. In the meantime, you can join Adore as a member to hear about it first.",
+            link: { href: routes.outreach, label: "Join as a member" },
+          },
+        ]),
+    {
+      question: "Is giving compulsory?",
+      answer:
+        "No. Giving is entirely voluntary and separate from event registration — you can reserve your place and attend without giving.",
+    },
+    {
+      question: "How can I contact the team?",
+      answer: "Email the Adore Worship Movement team at adoreglobalnetwork@gmail.com.",
+      link: { href: "mailto:adoreglobalnetwork@gmail.com", label: "Send an email" },
+    },
+    {
+      question: "How does the Theragist partnership work?",
+      answer:
+        "Adore Worship Movement leads the worship vision and spiritual experience. Theragist, which connects people with certified and professional therapists, contributes professional therapeutic connection and support within the event’s confirmed scope.",
+    },
+    {
+      question: "Do I need to join an outreach to attend?",
+      answer:
+        "No. Member registration and outreach deployment is a separate form for those who feel called to serve with Adore. You don’t need it to attend Worship Therapy.",
+    },
+  ];
+}
