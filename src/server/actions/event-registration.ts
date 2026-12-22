@@ -2,11 +2,12 @@
 
 import { getEventTimeline } from "@/lib/events";
 import type { FormState } from "@/lib/forms/types";
-import { type EventField, INVITE_CODE_INVALID, validateEventRegistration } from "@/lib/forms/validation";
+import { type EventField, INVITE_CODE_INVALID, INVITE_CODE_USED, validateEventRegistration } from "@/lib/forms/validation";
 import { formatInviteCode } from "@/lib/invite-code";
 import { adminRecipients, sendEmail } from "@/server/integrations/email";
 import { renderNotification } from "@/server/email-template";
 import { verifyInviteCode } from "@/server/invite-codes";
+import { claimInviteCode, getInviteStore, releaseInviteCode } from "@/server/invite-redemptions";
 import { guardSubmission } from "@/server/security";
 import { formString, unavailableMessage } from "./shared";
 
@@ -49,6 +50,26 @@ export async function registerForEvent(
   }
   const inviteCode = formatInviteCode(input.inviteCode);
 
+  // Single use: claim the code before anything is sent, so two people can't both get through.
+  const store = getInviteStore();
+  if (!store && process.env.NODE_ENV === "production") {
+    console.error("[event-registration] Invite database (KV_REST_API_URL / KV_REST_API_TOKEN) is not configured — rejecting all registrations.");
+    return { status: "unavailable", values, message: unavailableMessage("Event registration") };
+  }
+  if (!store) console.warn("[event-registration] No invite database in development — codes are NOT single-use locally.");
+  if (store) {
+    let claimed: boolean;
+    try {
+      claimed = await claimInviteCode(store, event.slug, inviteCode, { name: input.fullName, email: input.email, at: new Date().toISOString() });
+    } catch (err) {
+      console.error("[event-registration] Could not reach the invite database:", err);
+      return { status: "error", values, message: "We couldn’t check your invite code just now. Your details are still here — please try again shortly." };
+    }
+    if (!claimed) {
+      return { status: "invalid", errors: { inviteCode: INVITE_CODE_USED }, values, message: "Please check the highlighted fields." };
+    }
+  }
+
   const { text, html } = renderNotification({
     kind: "Event registration",
     title: `${event.name} — place reserved by ${input.fullName}`,
@@ -62,7 +83,7 @@ export async function registerForEvent(
       { label: "Registration consent", value: "Yes" },
       { label: "Future Adore updates", value: input.updates ? "Yes, opted in" : "No" },
     ],
-    note: "This is an event reservation only — it is not a member or outreach registration. Each invite code is personal: if the same code appears on more than one registration, it has been shared.",
+    note: "This is an event reservation only — it is not a member or outreach registration. Invite codes are single-use: this code is now marked as used and cannot register anyone else.",
   });
 
   const result = await sendEmail({
@@ -74,6 +95,8 @@ export async function registerForEvent(
   });
 
   if (!result.ok) {
+    // Nothing reached the team, so give the code back for the guest to try again.
+    if (store) await releaseInviteCode(store, event.slug, inviteCode).catch((err) => console.error("[event-registration] Could not release invite code:", err));
     if (result.reason === "failed") {
       return { status: "error", values, message: "We couldn’t send your registration just now. Your details are still here — please try again shortly." };
     }

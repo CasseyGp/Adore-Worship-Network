@@ -35,6 +35,7 @@ function clean<F extends string>(e: Errors<F>): Errors<F> {
 export type EventField = "inviteCode" | "fullName" | "email" | "phone" | "consent" | "updates";
 
 export const INVITE_CODE_INVALID = "That invite code isn’t valid for this gathering. Please check it against your invitation.";
+export const INVITE_CODE_USED = "This invite code has already been used. Each code admits one guest — if this is your code, please contact the team.";
 
 export interface EventRegistrationInput {
   inviteCode: string;
